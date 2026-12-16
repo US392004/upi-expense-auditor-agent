@@ -7,7 +7,6 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import sys
 from pathlib import Path
@@ -684,6 +683,131 @@ try:
             else:
                 st.info("No monthly transaction data is available.")
 
+        # ----------------------------------------------------
+        # MONTHLY SPENDING TREND
+        # ----------------------------------------------------
+
+        if not monthly_df.empty:
+            section_heading(
+                "Cash-flow trends",
+                "Monthly spending trend",
+                "Compare how expenses and income change across statement months.",
+            )
+
+            trend_df = monthly_df.sort_values("Month").copy()
+            trend_df["Net cash flow"] = (
+                trend_df["Income"] - trend_df["Expenses"]
+            )
+
+            trend_fig = go.Figure()
+            trend_fig.add_trace(
+                go.Scatter(
+                    x=trend_df["Month"],
+                    y=trend_df["Expenses"],
+                    mode="lines+markers",
+                    name="Expenses",
+                    line=dict(width=3),
+                    hovertemplate="%{x}<br>Expenses: ₹%{y:,.2f}<extra></extra>",
+                )
+            )
+            trend_fig.add_trace(
+                go.Scatter(
+                    x=trend_df["Month"],
+                    y=trend_df["Income"],
+                    mode="lines+markers",
+                    name="Income",
+                    line=dict(width=3),
+                    hovertemplate="%{x}<br>Income: ₹%{y:,.2f}<extra></extra>",
+                )
+            )
+            trend_fig.add_trace(
+                go.Scatter(
+                    x=trend_df["Month"],
+                    y=trend_df["Net cash flow"],
+                    mode="lines+markers",
+                    name="Net cash flow",
+                    line=dict(width=2, dash="dash"),
+                    hovertemplate="%{x}<br>Net cash flow: ₹%{y:,.2f}<extra></extra>",
+                )
+            )
+            trend_fig.update_layout(
+                title="Income, expenses and net cash flow over time",
+                xaxis_title="Month",
+                yaxis_title="Amount (INR)",
+                hovermode="x unified",
+            )
+            make_plotly_theme(trend_fig)
+            st.plotly_chart(trend_fig, use_container_width=True)
+
+            # ------------------------------------------------
+            # OPTIONAL MONTHLY BUDGET PLANNER
+            # ------------------------------------------------
+
+            section_heading(
+                "Personal planning",
+                "Monthly budget tracker",
+                "Enter a budget to compare it with the expenses recorded for a selected month. "
+                "The budget is user-provided and is not inferred from your statement.",
+            )
+
+            budget_left, budget_right = st.columns([1, 2])
+
+            with budget_left:
+                budget_month = st.selectbox(
+                    "Select month",
+                    trend_df["Month"].tolist(),
+                    key="budget_month",
+                )
+                monthly_budget = st.number_input(
+                    "Planned monthly budget (₹)",
+                    min_value=0.0,
+                    value=30000.0,
+                    step=1000.0,
+                    help="Set this to your intended spending limit for the selected month.",
+                    key="monthly_budget",
+                )
+
+            selected_month_row = trend_df.loc[
+                trend_df["Month"] == budget_month
+            ].iloc[0]
+            selected_month_expenses = float(selected_month_row["Expenses"])
+            budget_remaining = monthly_budget - selected_month_expenses
+
+            with budget_right:
+                budget_metric_cols = st.columns(2)
+                with budget_metric_cols[0]:
+                    st.metric(
+                        "Selected month expenses",
+                        money(selected_month_expenses),
+                    )
+                with budget_metric_cols[1]:
+                    st.metric(
+                        "Budget remaining",
+                        money(budget_remaining),
+                        delta=money(budget_remaining),
+                        delta_color="normal",
+                    )
+
+                if monthly_budget > 0:
+                    budget_usage = selected_month_expenses / monthly_budget
+                    st.progress(min(max(budget_usage, 0.0), 1.0))
+                    st.caption(
+                        f"{budget_usage * 100:.1f}% of the monthly budget used."
+                    )
+
+                    if selected_month_expenses > monthly_budget:
+                        st.warning(
+                            f"Expenses exceed the selected budget by "
+                            f"{money(selected_month_expenses - monthly_budget)}."
+                        )
+                    else:
+                        st.success(
+                            f"You are within the selected budget by "
+                            f"{money(budget_remaining)}."
+                        )
+                else:
+                    st.info("Enter a budget greater than ₹0 to view budget progress.")
+
         st.download_button(
             "⬇️ Download standardized transactions",
             data=standardized_df.to_csv(index=False).encode("utf-8"),
@@ -929,3 +1053,4 @@ finally:
 
     if processed_path and os.path.exists(processed_path):
         os.remove(processed_path)
+
