@@ -1,0 +1,184 @@
+
+{
+  "test_cases": [
+    {
+      "name": "basic_financial_audit",
+      "description": "Tests basic expenses, income, and category calculations.",
+      "transactions": [
+        {
+          "transaction_id": "T001",
+          "date": "2026-01-05",
+          "description": "Zomato",
+          "amount": 450,
+          "type": "DEBIT",
+          "reference": "REF001"
+        },
+        {
+          "transaction_id": "T002",
+          "date": "2026-01-06",
+          "description": "Amazon",
+          "amount": 1299,
+          "type": "DEBIT",
+          "reference": "REF002"
+        },
+        {
+          "transaction_id": "T003",
+          "date": "2026-01-07",
+          "description": "Uber",
+          "amount": 280,
+          "type": "DEBIT",
+          "reference": "REF003"
+        },
+        {
+          "transaction_id": "T004",
+          "date": "2026-01-08",
+          "description": "Salary",
+          "amount": 35000,
+          "type": "CREDIT",
+          "reference": "REF004"
+        },
+        {
+          "transaction_id": "T005",
+          "date": "2026-01-09",
+          "description": "Electricity Bill",
+          "amount": 1800,
+          "type": "DEBIT",
+          "reference": "REF005"
+        }
+      ],
+      "expected": {
+        "transaction_count": 5,
+        "total_expenses": 3829,
+        "total_income": 35000,
+        "category_totals": {
+          "Food": 450,
+          "Shopping": 1299,
+          "Transportation": 280,
+          "Utilities": 1800
+        },
+        "duplicate_count": 0,
+        "exact_match_rows": 0,
+        "possible_match_rows": 0,
+        "monthly": {
+          "2026-01": {
+            "expenses": 3829,
+            "income": 35000,
+            "net_cash_flow": 31171
+          }
+        }
+      }
+    },
+    {
+      "name": "duplicate_transaction_detection",
+      "description": "Tests detection of two identical transaction records.",
+      "transactions": [
+        {
+          "transaction_id": "D001",
+          "date": "2026-02-01",
+          "description": "Zomato",
+          "amount": 450,
+          "type": "DEBIT",
+          "reference": "REF101"
+        },
+        {
+          "transaction_id": "D002",
+          "date": "2026-02-01",
+          "description": "Zomato",
+          "amount": 450,
+          "type": "DEBIT",
+          "reference": "REF102"
+        },
+        {
+          "transaction_id": "D003",
+          "date": "2026-02-02",
+          "description": "Uber",
+          "amount": 200,
+          "type": "DEBIT",
+          "reference": "REF103"
+        },
+        {
+          "transaction_id": "D004",
+          "date": "2026-02-03",
+          "description": "Salary",
+          "amount": 5000,
+          "type": "CREDIT",
+          "reference": "REF104"
+        }
+      ],
+      "expected": {
+        "transaction_count": 4,
+        "total_expenses": 1100,
+        "total_income": 5000,
+        "category_totals": {
+          "Food": 900,
+          "Transportation": 200
+        },
+        "duplicate_count": 2,
+        "exact_match_rows": 2,
+        "possible_match_rows": 0,
+        "monthly": {
+          "2026-02": {
+            "expenses": 1100,
+            "income": 5000,
+            "net_cash_flow": 3900
+          }
+        }
+      }
+    },
+    {
+      "name": "no_income_and_multiple_months",
+      "description": "Tests zero income, unknown merchants, and monthly calculations.",
+      "transactions": [
+        {
+          "transaction_id": "M001",
+          "date": "2026-01-31",
+          "description": "Electricity Bill",
+          "amount": 1200,
+          "type": "DEBIT",
+          "reference": "REF201"
+        },
+        {
+          "transaction_id": "M002",
+          "date": "2026-02-02",
+          "description": "Netflix",
+          "amount": 649,
+          "type": "DEBIT",
+          "reference": "REF202"
+        },
+        {
+          "transaction_id": "M003",
+          "date": "2026-02-10",
+          "description": "Unknown Merchant",
+          "amount": 100,
+          "type": "DEBIT",
+          "reference": "REF203"
+        }
+      ],
+      "expected": {
+        "transaction_count": 3,
+        "total_expenses": 1949,
+        "total_income": 0,
+        "category_totals": {
+          "Utilities": 1200,
+          "Entertainment": 649,
+          "Other": 100
+        },
+        "duplicate_count": 0,
+        "exact_match_rows": 0,
+        "possible_match_rows": 0,
+        "monthly": {
+          "2026-01": {
+            "expenses": 1200,
+            "income": 0,
+            "net_cash_flow": -1200
+          },
+          "2026-02": {
+            "expenses": 749,
+            "income": 0,
+            "net_cash_flow": -749
+          }
+        }
+      }
+    }
+  ]
+}

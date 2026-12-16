@@ -1,0 +1,14 @@
+langchain
+langchain-core
+langchain-ollama
+langgraph
+langchain-mcp-adapters
+fastmcp
+pandas
+numpy
+streamlit
+plotly
+python-dotenv
+pydantic
+langfuse
+pytest
