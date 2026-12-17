@@ -1,5 +1,4 @@
-@'
-# Environment secrets
+﻿# Environment secrets
 .env
 .env.*
 !.env.example
@@ -29,4 +28,3 @@ data/processed_transactions.csv
 # Operating system files
 .DS_Store
 Thumbs.db
-'@ | Set-Content -Encoding utf8 .gitignore

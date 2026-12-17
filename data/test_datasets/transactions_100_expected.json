@@ -1,0 +1,21 @@
+{
+  "dataset": "Synthetic 100-transaction test dataset",
+  "transaction_count": 100,
+  "expense_count": 80,
+  "income_count": 20,
+  "total_expenses": 57210.0,
+  "total_income": 140845.0,
+  "net_cash_flow": 83635.0,
+  "expense_category_totals": {
+    "Food": 11000.0,
+    "Shopping": 11596.0,
+    "Transportation": 12192.0,
+    "Utilities": 11538.0,
+    "Healthcare": 10884.0
+  },
+  "duplicate_design": "No intentionally repeated transaction rows; amounts are generated uniquely within expense and income groups.",
+  "date_range": [
+    "2026-10-01",
+    "2026-11-30"
+  ]
+}
